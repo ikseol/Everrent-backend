@@ -1,0 +1,41 @@
+package com.everrent.items.Image;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.security.Principal;
+import java.util.List;
+
+@RestController
+public class ItemImageController {
+
+    @Autowired
+    ItemImageService itemImageService;
+
+    @Autowired
+    JdbcTemplate jdbcTemplate;
+
+    @PostMapping("/api/items/{itemId}/images")
+    public ResponseEntity<String> saveImage(
+            Principal principal,  // 스프링 시큐리티의 로그인 정보 저장하는 클래스
+            @PathVariable Long itemId,  // 경로 변수로 itemId를 받음
+            @RequestParam List<MultipartFile> images // RequestParam으로 업로드될 이미지를 List로 받음.
+    ) throws IOException {
+        if (principal == null) { // 만약 로그인 세션의 정보가 없다면 401 상태코드 반환 (로그인검증)
+            return ResponseEntity.status(401).build();
+        }
+
+        // principal을 이용해 로그인 세션에 있는 이메일을 추출
+        String email = principal.getName();
+        // 로그인 세션의 이메일을 가지고 DB에 쿼리문을 보내 해당 이메일을 가지고 있는 유저 id를 추출해 저장
+        Long ownerId = jdbcTemplate.queryForObject("SELECT id from users where email = ?", Long.class, email);
+
+        itemImageService.saveItemImage(itemId, ownerId, images);
+        return ResponseEntity.ok().body("업로드 성공");
+    }
+
+}
