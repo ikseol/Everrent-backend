@@ -1,6 +1,6 @@
 package com.everrent.items;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
@@ -9,13 +9,12 @@ import java.security.Principal;
 import java.util.List;
 
 @RestController
+@AllArgsConstructor
 public class ItemController {
-    @Autowired
-    private ItemService itemService;
 
+    private final ItemService itemService;
     // 로그인 세션의 이메일을 활용해서 DB의 users 테이블을 조회하기 위해 사용
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
 
     // 물품 등록 API
     @PostMapping("/api/items")

@@ -1,6 +1,6 @@
 package com.everrent.items.Image;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
@@ -11,13 +11,11 @@ import java.security.Principal;
 import java.util.List;
 
 @RestController
+@AllArgsConstructor
 public class ItemImageController {
 
-    @Autowired
-    ItemImageService itemImageService;
-
-    @Autowired
-    JdbcTemplate jdbcTemplate;
+    private final ItemImageService itemImageService;
+    private final JdbcTemplate jdbcTemplate;
 
     @PostMapping("/api/items/{itemId}/images")
     public ResponseEntity<String> saveImage(
