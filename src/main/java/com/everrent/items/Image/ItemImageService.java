@@ -5,6 +5,7 @@ import com.everrent.items.ItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -24,23 +25,35 @@ public class ItemImageService {
 
     // 물품 이미지 저장 메소드
     // 컨트롤러에서 물품 id와 물품 이미지 리스트를 받음.
+    @Transactional
     public ItemImage saveItemImage(Long itemId, Long ownerId, List<MultipartFile> images) throws IOException {
 
-        // TODO : DB에 없는 itemId라면 404 출력
+        // DB에 없는 itemId라면 404 출력
         Item theItem = itemRepository.findById(itemId).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "그런 물건은 없습니다.")
         );
 
-        // TODO : DB에 저장된 itemId를 조회해서 현재 로그인 세션의 id와 물품에 등록된 ownerID가 불일치 시 예외 출력
-        if (theItem.getOwnerId().equals(ownerId)) {
+        // DB에 저장된 itemId를 조회해서 현재 로그인 세션의 id와 물품에 등록된 ownerID가 불일치 시 예외 출력
+        if (!theItem.getOwnerId().equals(ownerId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "타인의 물건에 이미지를 추가할 수 없습니다.");
         }
 
-
-        // TODO : 업로드 실패한 파일도 일단 저장하고 보는 오류 수정
-
+        ItemImage savedImage = null;
         int sortOrder = 0;
+
         for (MultipartFile file : images) {
+            // TODO : 업로드 실패한 파일도 일단 저장하고 보는 오류 수정
+            // TODO : 잘못된 파일인지 검증하는 로직 구현을 구현하면 자동으로 위 오류도 수정가능
+
+            // file이 비어있는가?
+            if (file.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "빈 파일은 업로드가 불가능합니다.");
+            }
+
+            // TODO : 이미지가 아닌 파일 거르기
+
+            // TODO : 너무 큰 파일 거르기
+
 
             // 파일 저장 경로 설정
             String path = System.getProperty("user.dir")+ "\\src\\main\\resources\\static\\files";
@@ -65,7 +78,7 @@ public class ItemImageService {
             file.transferTo(saveFile);
 
             // 물품 ID, file URL, order Id를 가지고 ItemImage객체를 생성
-            ItemImage savedImage = new ItemImage(itemId, fileUrl, sortOrder);
+            savedImage = new ItemImage(itemId, fileUrl, sortOrder);
             // 생성한 객체를 DB에 저장
             itemImageRepository.save(savedImage);
 
@@ -73,6 +86,6 @@ public class ItemImageService {
             sortOrder++;
         }
 
-        return null;
+        return savedImage;
     }
 }
