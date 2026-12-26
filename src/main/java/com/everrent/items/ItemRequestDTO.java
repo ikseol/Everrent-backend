@@ -10,9 +10,10 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class ItemRequestDTO {
 
+    // Item 첫 생성 시 사용하는 DTO
     // Entity에서 빠진 칼럼 :
-    // id, owner_id, created_at, updated_at 자동 기록
-    // availability_status ( 첫 등록시 반드시 AVAILABLE )
+    // id, ownerId, createdAt, updatedAt 자동 기록
+    // availabilityStatus ( 첫 등록시 반드시 AVAILABLE )
     // version ( 첫 등록시 반드시 0 )
 
     private Long categoryId;

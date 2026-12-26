@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
@@ -92,5 +93,50 @@ public class ItemService {
         }
 
         return itemResponseDTOList;
+    }
+
+    /*
+    물품 정보 수정 API
+    */
+    @Transactional
+    public ItemResponseDTO editItem(Long itemId, Long userId, ItemEditRequestDTO dto) {
+        Item item = itemRepository.findById(itemId).orElseThrow(
+                // 조회 결과가 없다면 404
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "잘못된 물품입니다.")
+        );
+
+        // userId와 ownerId가 같지않다면
+        if (!userId.equals(item.getOwnerId())) {
+            // 403
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "타인의 물품은 수정할 수 없습니다.");
+        }
+
+        // Transactional 어노테이션에 의해서 .save 없이 더티체킹만으로 수정 진행됨
+        item.edit(dto);
+
+        // 수정된 물품을 응답 dto로 변경해서 리턴
+        return new ItemResponseDTO(item);
+    }
+
+    /*
+    * 물품 삭제 API
+    * */
+    @Transactional
+    public String deleteItem(Long itemId, Long userId) {
+        Item item = itemRepository.findById(itemId).orElseThrow(
+                // 조회 결과가 없다면 404
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "잘못된 물품입니다.")
+        );
+
+        // userId와 ownerId가 같지않다면
+        if (!userId.equals(item.getOwnerId())) {
+            // 403
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "타인의 물품은 삭제할 수 없습니다.");
+        }
+
+        itemImageRepository.deleteAllByItemId(itemId);
+        itemRepository.deleteById(itemId);
+
+        return item.getTitle() + " 물건이 정상 삭제 되었습니다.";
     }
 }

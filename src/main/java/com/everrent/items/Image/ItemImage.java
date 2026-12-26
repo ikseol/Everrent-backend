@@ -30,4 +30,8 @@ public class ItemImage {
         this.sortOrder = sortOrder;
     }
 
+    // 정렬 순서를 바꾸는 메소드
+    public void changeSortOrder(Integer sortOrder) {
+        this.sortOrder = sortOrder;
+    }
 }

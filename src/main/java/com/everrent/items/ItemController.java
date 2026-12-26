@@ -65,4 +65,44 @@ public class ItemController {
         // 조회한 물품을 반환
         return ResponseEntity.ok().body(myItemList);
     }
+
+    // 물품 수정
+    @PutMapping("/api/items/{itemId}")
+    public ResponseEntity<ItemResponseDTO> editItem(
+            @PathVariable Long itemId,
+            Principal principal,
+            @RequestBody ItemEditRequestDTO dto) {
+        // 만약 로그인 세션의 정보가 없다면 401 상태코드 반환
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        // 로그인 세션에서 이메일을 추출하고, 이메일을 활용해 현재 유저 ID를 조회 후 저장
+        String email = principal.getName();
+        Long userId = jdbcTemplate.queryForObject("SELECT id FROM users WHERE email = ?",Long.class, email);
+
+        ItemResponseDTO response = itemService.editItem(itemId, userId, dto);
+
+        return ResponseEntity.ok().body(response);
+    }
+
+
+    // 물품 삭제
+    @DeleteMapping("/api/items/{itemId}")
+    public ResponseEntity<String> deleteItem(
+            @PathVariable Long itemId,
+            Principal principal) {
+        // 만약 로그인 세션의 정보가 없다면 401 상태코드 반환
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        // 로그인 세션에서 이메일을 추출하고, 이메일을 활용해 현재 유저 ID를 조회 후 저장
+        String email = principal.getName();
+        Long userId = jdbcTemplate.queryForObject("SELECT id FROM users WHERE email = ?",Long.class, email);
+
+        // 서비스에서 리턴된 응답을 저장
+        String response = itemService.deleteItem(itemId, userId);
+
+        return ResponseEntity.ok().body(response);
+    }
 }

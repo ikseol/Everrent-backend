@@ -88,4 +88,59 @@ public class ItemImageService {
 
         return savedImage;
     }
+
+    @Transactional
+    public String deleteImage(Long itemId, Long ownerId, Integer sortOrder) {
+        // DB에 없는 itemId라면 404 출력
+        Item theItem = itemRepository.findById(itemId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "그런 물건은 없습니다.")
+        );
+
+        // DB에 저장된 itemId를 조회해서 현재 로그인 세션의 id와 물품에 등록된 ownerID가 불일치 시 예외 출력
+        if (!theItem.getOwnerId().equals(ownerId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "타인 이미지를 삭제할 수 없습니다.");
+        }
+
+        itemImageRepository.deleteByItemIdAndSortOrder(itemId, sortOrder);
+
+        // 삭제 완료 후 이미지 리스트를 가져와서
+        List<ItemImage> imageList = itemImageRepository.findByItemIdOrderBySortOrderAsc(itemId);
+
+        // 각 이미지의 sortOrder를 0번부터 재정렬
+        int index = 0;
+        for (ItemImage i : imageList) {
+            i.changeSortOrder(index);
+            index++;
+        }
+
+        return "완료";
+    }
+
+    @Transactional
+    public String changeImageSort(Long itemId, Long ownerId, ItemImageRequestDTO dto) {
+        // DB에 없는 itemId라면 404 출력
+        Item theItem = itemRepository.findById(itemId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "그런 물건은 없습니다.")
+        );
+        // DB에 저장된 itemId를 조회해서 현재 로그인 세션의 id와 물품에 등록된 ownerID가 불일치 시 예외 출력
+        if (!theItem.getOwnerId().equals(ownerId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "타인 이미지를 순서를 변경할 수 없습니다.");
+        }
+        List<ItemImage> images = itemImageRepository.findByItemIdOrderBySortOrderAsc(itemId);
+
+        // 잘못된 이미지 순서가 들어왔는지 검증
+        if (dto.getFrom() == null || dto.getTo() == null
+                || dto.getFrom() < 0 || dto.getFrom() >= images.size()
+                || dto.getTo() < 0 || dto.getTo() >= images.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "잘못된 이미지 순서입니다.");
+        }
+
+        // 이미지 순서 재정렬
+        ItemImage target = images.remove((int) dto.getFrom());
+        images.add(dto.getTo(), target);
+        for (int i = 0; i < images.size(); i++) {
+            images.get(i).changeSortOrder(i);
+        }
+        return "완료";
+    }
 }
