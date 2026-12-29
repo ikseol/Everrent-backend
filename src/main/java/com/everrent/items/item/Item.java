@@ -1,4 +1,4 @@
-package com.everrent.items;
+package com.everrent.items.item;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -11,7 +11,6 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)

@@ -1,7 +1,7 @@
 package com.everrent.items.Image;
 
-import com.everrent.items.Item;
-import com.everrent.items.ItemRepository;
+import com.everrent.items.item.Item;
+import com.everrent.items.item.ItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

@@ -1,4 +1,4 @@
-package com.everrent.items;
+package com.everrent.items.item;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -8,13 +8,16 @@ import java.time.LocalDate;
 
 @Getter
 @NoArgsConstructor
-public class ItemRequestDTO {
+public class ItemEditRequestDTO {
 
-    // Item 첫 생성 시 사용하는 DTO
+
+    // Item의 정보 수정시 사용하는 DTO
     // Entity에서 빠진 칼럼 :
-    // id, ownerId, createdAt, updatedAt 자동 기록
-    // availabilityStatus ( 첫 등록시 반드시 AVAILABLE )
-    // version ( 첫 등록시 반드시 0 )
+    // id, owner_id, created_at, updated_at 자동 기록
+
+    // 추가된 항목
+    // availability_status : 대여 가능 여부 수정 가능
+    // 기본값이 설정되어있던 필드의 기본값 제거
 
     private Long categoryId;
     private String title;
@@ -25,9 +28,11 @@ public class ItemRequestDTO {
     private String locationText;
     private BigDecimal dailyPrice;
     private BigDecimal depositAmount;
-    private Integer minRentalDays = 1;
-    private Integer maxRentalDays = 30;
+    private Integer minRentalDays;
+    private Integer maxRentalDays;
     private LocalDate availableFrom;
     private LocalDate availableUntil;
-    private String visibilityStatus = "PUBLIC";
+    private String visibilityStatus;
+    private String availabilityStatus;
+
 }

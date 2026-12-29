@@ -1,4 +1,4 @@
-package com.everrent.items;
+package com.everrent.items.item;
 
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
