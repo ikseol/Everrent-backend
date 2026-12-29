@@ -42,6 +42,25 @@ public class ItemController {
         return ResponseEntity.status(201).body(responseBody);
     }
 
+    // 물품 전체 조회 API
+    @GetMapping("/api/items")
+    // Principal principal == 로그인 세션의 정보를 저장하는 객체, Spring Security가 현재 로그인한 사용자의 인증정보를 담는 객체
+    // 이메일 등을 포함함.
+    public ResponseEntity<List<ItemResponseDTO>> allItems(Principal principal) {
+        // 만약 로그인 세션의 정보가 없다면 401 상태코드 반환
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        // principal을 이용해 현재 로그인한 유저 id 추출
+        Long userId = getUserId(principal);
+
+        List<ItemResponseDTO> itemList = itemService.allItems(userId);
+
+        // 조회한 물품을 반환
+        return ResponseEntity.ok().body(itemList);
+    }
+
     // 물품 상세 정보 조회 API
     @GetMapping("/api/items/{itemId}")
     // URL의 itemId를 매개변수로 함.
