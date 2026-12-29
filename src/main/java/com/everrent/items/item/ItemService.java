@@ -2,6 +2,8 @@ package com.everrent.items.item;
 
 import com.everrent.items.Image.ItemImage;
 import com.everrent.items.Image.ItemImageRepository;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,13 +14,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@AllArgsConstructor
 public class ItemService {
 
-    @Autowired
-    private ItemRepository itemRepository;
-
-    @Autowired
-    private ItemImageRepository itemImageRepository;
+    private final ItemRepository itemRepository;
+    private final ItemImageRepository itemImageRepository;
 
     // 물품 등록 API
     @Transactional // 잘못된 요청 롤백을 위해 사용
