@@ -31,7 +31,7 @@ public class ItemService {
     }
 
     // 물품 상세 + 이미지 조회 API
-    public ItemResponseDTO itemDetail(Long itemId) {
+    public ItemResponseDTO itemDetail(Long itemId, Long ownerId) {
         // 컨트롤러에서 itemId만 받아옴.
 
         // 받아온 정보를 토대로 itemRepository에서 물건 상세 정보를 조회한 후 item 변수에 저장
@@ -107,7 +107,6 @@ public class ItemService {
             // 403
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "타인의 물품은 수정할 수 없습니다.");
         }
-
         // Transactional 어노테이션에 의해서 .save 없이 더티체킹만으로 수정 진행됨
         item.edit(dto);
 
