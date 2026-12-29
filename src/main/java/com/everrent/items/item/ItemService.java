@@ -3,8 +3,6 @@ package com.everrent.items.item;
 import com.everrent.items.Image.ItemImage;
 import com.everrent.items.Image.ItemImageRepository;
 import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
